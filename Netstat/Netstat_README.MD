@@ -34,6 +34,17 @@ netstat -ano > "%USERPROFILE%\Downloads\netstat_raw.txt" && tasklist /FO CSV > "
 * Line 1 of `netstat_clean.psv` shows `Proto|Local Address|Foreign Address|State|PID|Process` (or without `PID` if `--drop-pid` is used).
 * 🔄 **Blank `Process` cell:** Usually means the process exited between `netstat` and `tasklist`, or the PID isn't present in the CSV. Re-run both exports back-to-back if you want fewer blanks.
 
+### LLM Prompt
+```
+Triage a short, IP-redacted netstat snapshot in pipe-delimited format (Proto|Local Address|Foreign Address|State|PID) alongside local process names I provide. Do not reference prior chats or assume any personal/course context.
+
+For each row I paste, classify it only as:
+- Routine (browser, OS, known updater, loopback/LAN noise)
+- Worth checking (unsigned/unfamiliar binary, unexpected wildcard listener, non-standard port, user-writable path)
+
+Keep replies concise and list the exact local check (path, signature, firewall rule) to verify any flagged row. Wait for my rows before analysing.
+```
+
 ## 🚩 Optional Flags
 
 * 🚩 `--processes <path>`: Joins `Image Name` from a `tasklist` CSV onto each row.
