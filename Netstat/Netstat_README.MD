@@ -36,13 +36,19 @@ netstat -ano > "%USERPROFILE%\Downloads\netstat_raw.txt" && tasklist /FO CSV > "
 
 ### LLM Prompt
 ```
-Triage a short, IP-redacted netstat snapshot in pipe-delimited format (Proto|Local Address|Foreign Address|State|PID) alongside local process names I provide. Do not reference prior chats or assume any personal/course context.
+Triage a short, IP-redacted netstat snapshot in pipe-delimited format (Proto|Local Address|Foreign Address|State|ProcRef|Process) alongside local process names I provide.
 
-For each row I paste, classify it only as:
-- Routine (browser, OS, known updater, loopback/LAN noise)
-- Worth checking (unsigned/unfamiliar binary, unexpected wildcard listener, non-standard port, user-writable path)
+Schema notes:
+- ProcRef (e.g., P-001) is a pseudonymized alias for the real PID; do not invent real PIDs.
+- Address tokens: loopback = localhost, lan = local interface/RFC1918, remote-v4 / remote-v6 = external/non-local.
 
-Keep replies concise and list the exact local check (path, signature, firewall rule) to verify any flagged row. Wait for my rows before analysing.
+Rules:
+- Classify each unique row ONLY as:
+  - Routine (browser, OS, known updater, loopback/LAN noise)
+  - Worth checking (unsigned/unfamiliar binary, unexpected wildcard listener, non-standard port, user-writable path)
+- Deduplicate exact repeats; keep replies concise.
+- For every "Worth checking" row, list the exact local verification checks (path/service, signature, firewall rule) using <PID_for_ProcRef> where needed.
+- Wait for my rows before analysing.
 ```
 
 ## 🚩 Optional Flags
